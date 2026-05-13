@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LPPharma — Minha Conta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green:#1a7a4a; --green-dark:#0f4f2f; --green-lt:#e6f5ec;
+      --accent:#e8f95e; --bg:#f4f7f5; --white:#fff; --border:#d8e8da;
+      --text:#111c14; --text-mid:#3d5042; --text-light:#7a8f7e;
+      --red:#d63a2f; --red-lt:#fde8e6;
+      --radius:14px; --radius-xl:24px;
+      --shadow:0 4px 24px rgba(0,0,0,.08);
+      --font:'DM Sans',sans-serif; --font-d:'DM Serif Display',serif;
+      --t:.22s ease;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+    a{color:inherit;text-decoration:none}
+
+    /* AUTH SCREEN */
+    .auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+    .auth-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:40px;width:100%;max-width:420px;box-shadow:var(--shadow)}
+    .auth-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:1.4rem;color:var(--green);margin-bottom:32px;justify-content:center}
+    .auth-logo-icon{width:40px;height:40px;background:var(--green);color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:900}
+    .auth-title{font-size:1.5rem;font-weight:700;text-align:center;margin-bottom:6px}
+    .auth-subtitle{font-size:.85rem;color:var(--text-light);text-align:center;margin-bottom:28px}
+    .field{margin-bottom:16px}
+    .field label{display:block;font-size:.82rem;font-weight:600;color:var(--text-mid);margin-bottom:6px}
+    .input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:.9rem;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:all var(--t)}
+    .input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(26,122,74,.1)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:99px;font-weight:700;font-size:.9rem;cursor:pointer;border:none;transition:all var(--t);width:100%;font-family:var(--font)}
+    .btn--primary{background:var(--green);color:#fff}
+    .btn--primary:hover{background:var(--green-dark)}
+    .btn--ghost{background:transparent;color:var(--text-light);width:auto}
+    .btn--ghost:hover{color:var(--text)}
+    .btn--sm{padding:8px 18px;font-size:.82rem;width:auto;border-radius:99px}
+    .btn--outline{border:2px solid var(--green);color:var(--green);background:transparent}
+    .btn--outline:hover{background:var(--green);color:#fff}
+    .btn--danger{background:var(--red-lt);color:var(--red);border:none}
+    .btn--danger:hover{background:var(--red);color:#fff}
+    .err-msg{font-size:.82rem;color:var(--red);margin-top:12px;text-align:center;font-weight:600}
+
+    /* APP LAYOUT */
+    .app{display:none;flex-direction:column;min-height:100vh}
+    .app.active{display:flex}
+
+    /* TOPBAR */
+    .topbar{background:var(--green-dark);color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+    .topbar-logo{display:flex;align-items:center;gap:8px;font-family:var(--font-d);font-size:1.1rem;color:var(--accent)}
+    .topbar-logo-icon{width:30px;height:30px;background:var(--accent);color:var(--green-dark);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900}
+    .topbar-user{display:flex;align-items:center;gap:12px;font-size:.82rem;color:rgba(255,255,255,.75)}
+    .topbar-user strong{color:#fff}
+
+    /* MAIN */
+    .main{flex:1;padding:32px 24px;max-width:900px;margin:0 auto;width:100%}
+
+    /* CARDS */
+    .card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+    .card__title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+    .card__desc{font-size:.82rem;color:var(--text-light);margin-bottom:16px}
+
+    /* GRID */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px}
+    .stat-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:20px;text-align:center;box-shadow:var(--shadow)}
+    .stat-card__value{font-family:var(--font-d);font-size:2rem;color:var(--green);line-height:1}
+    .stat-card__label{font-size:.78rem;color:var(--text-light);margin-top:4px;font-weight:600}
+
+    /* STATUS BADGES */
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;font-size:.72rem;font-weight:700;letter-spacing:.04em}
+    .badge--active{background:#e6f5ec;color:#0f5c2e}
+    .badge--pending{background:#fff9e6;color:#8a6000}
+    .badge--suspended{background:var(--red-lt);color:var(--red)}
+    .badge--expired{background:#f0f0f0;color:#666}
+    .badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+    /* SITE CARD */
+    .site-card{border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:20px;margin-bottom:16px;transition:all var(--t)}
+    .site-card:hover{border-color:var(--green);box-shadow:var(--shadow)}
+    .site-card__url{font-size:.88rem;color:var(--green);font-weight:600;margin-bottom:6px}
+    .site-card__domain{font-size:.82rem;color:var(--text-mid);margin-bottom:10px}
+    .site-card__actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* DOMAIN CARD */
+    .domain-card{border:1.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .domain-card__name{font-weight:700;font-size:.95rem}
+    .domain-card__info{font-size:.78rem;color:var(--text-light);margin-top:3px}
+    .domain-card__actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+    /* INVOICE TABLE */
+    .invoice-table{width:100%;border-collapse:collapse;font-size:.85rem}
+    .invoice-table th{text-align:left;padding:8px 12px;background:var(--bg);color:var(--text-mid);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+    .invoice-table td{padding:10px 12px;border-top:1px solid var(--border);color:var(--text-mid)}
+    .invoice-table tr:hover td{background:#f9fdf9}
+
+    /* PLAN CARD */
+    .plan-card{background:linear-gradient(135deg,var(--green),var(--green-dark));border-radius:var(--radius-xl);padding:28px;color:#fff;margin-bottom:20px}
+    .plan-card__name{font-family:var(--font-d);font-size:1.6rem;color:var(--accent);margin-bottom:4px}
+    .plan-card__price{font-size:.9rem;color:rgba(255,255,255,.75);margin-bottom:16px}
+    .plan-card__info{display:flex;gap:20px;flex-wrap:wrap}
+    .plan-card__item strong{display:block;font-size:.72rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+    .plan-card__item span{font-size:.9rem}
+
+    /* RENEWAL ALERT */
+    .renewal-alert{background:#fff9e6;border:1.5px solid #f5e0a0;border-radius:var(--radius);padding:14px 16px;font-size:.83rem;color:#8a6000;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+
+    /* PASSWORD CHANGE */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    /* SPINNER */
+    .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    .spinner--dk{border-color:rgba(26,122,74,.3);border-top-color:var(--green)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* SECTION HEADER */
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .section-title{font-family:var(--font-d);font-size:1.4rem;color:var(--green-dark)}
+
+    /* EMPTY STATE */
+    .empty{text-align:center;padding:32px;color:var(--text-light)}
+    .empty__icon{font-size:2.5rem;margin-bottom:12px}
+    .empty__text{font-size:.88rem}
+
+    /* LOADING */
+    .loading{text-align:center;padding:48px;color:var(--text-light)}
+
+    /* NAV TABS */
+    .nav-tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:24px}
+    .nav-tab{padding:10px 18px;font-size:.85rem;font-weight:600;color:var(--text-light);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all var(--t);border-radius:6px 6px 0 0}
+    .nav-tab.active{color:var(--green);border-bottom-color:var(--green)}
+    .nav-tab:hover{color:var(--green)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+
+    @media(max-width:640px){
+      .g2{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .domain-card{flex-direction:column;align-items:flex-start}
+      .main{padding:16px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">LP</div>
+      LPPharma
+    </div>
+    <div class="auth-title">Minha Conta</div>
+    <div class="auth-subtitle">Acesse o painel da sua farmácia</div>
+
+    <div class="field">
+      <label>E-mail</label>
+      <input class="input" type="email" id="login-email" placeholder="seu@email.com.br" autocomplete="email"/>
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input class="input" type="password" id="login-password" placeholder="Sua senha" autocomplete="current-password"/>
+    </div>
+    <button class="btn btn--primary" id="btn-login">Entrar</button>
+    <div class="err-msg" id="login-error" style="display:none"></div>
+
+    <div style="text-align:center;margin-top:20px;font-size:.8rem;color:var(--text-light)">
+      Problemas para acessar? Entre em contato com o suporte.<br>
+      <strong style="color:var(--green)">suporte@lppharma.com.br</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">LP</div>
+      LPPharma
+    </div>
+    <div class="topbar-user">
+      Olá, <strong id="user-name">—</strong>
+      <button class="btn btn--ghost btn--sm" onclick="logout()" style="color:rgba(255,255,255,.6);font-size:.78rem">Sair</button>
+    </div>
+  </div>
+
+  <div class="main" id="main-content">
+    <div class="loading">
+      <div class="spinner spinner--dk" style="width:32px;height:32px;margin:0 auto 12px"></div>
+      <div>Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('client_token');
+let userData = null;
+
+// ── AUTH ──────────────────────────────────────────────────────────
+document.getElementById('btn-login').addEventListener('click', login);
+document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+async function login() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('btn-login');
+
+  if (!email || !password) { showErr(errEl, 'Preencha e-mail e senha.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Entrando...';
+  errEl.style.display = 'none';
+
+  try {
+    const res = await fetch(`${API}/auth/client/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error);
+
+    token = d.token;
+    localStorage.setItem('client_token', token);
+    showApp(d.client);
+  } catch(e) {
+    showErr(errEl, e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('client_token');
+  token = null;
+  userData = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('active');
+}
+
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+
+// ── APP ───────────────────────────────────────────────────────────
+async function showApp(client) {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  document.getElementById('user-name').textContent = client.name.split(' ')[0];
+  await loadDashboard();
+}
+
+async function loadDashboard() {
+  try {
+    const res = await fetch(`${API}/clients/me/dashboard`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) { logout(); return; }
+    const d = await res.json();
+    userData = d;
+    renderDashboard(d);
+  } catch(e) {
+    document.getElementById('main-content').innerHTML = `<div class="card"><p style="color:var(--red)">Erro ao carregar dados: ${e.message}</p></div>`;
+  }
+}
+
+function renderDashboard(d) {
+  const { client, sites, domains, subscription, invoices } = d;
+
+  // Days until renewal
+  let renewalDays = null;
+  let renewalAlert = '';
+  if (subscription?.current_period_end) {
+    const daysLeft = Math.ceil((new Date(subscription.current_period_end) - new Date()) / 86400000);
+    renewalDays = daysLeft;
+    if (daysLeft <= 7 && daysLeft > 0) {
+      renewalAlert = `<div class="renewal-alert">⚠️ Sua assinatura renova em <strong>${daysLeft} dias</strong>. Certifique-se de que o pagamento está atualizado.</div>`;
+    } else if (daysLeft <= 0) {
+      renewalAlert = `<div class="renewal-alert" style="background:var(--red-lt);border-color:#f5c0bb;color:var(--red)">❌ Sua assinatura está <strong>vencida</strong>. Entre em contato com o suporte.</div>`;
+    }
+  }
+
+  document.getElementById('main-content').innerHTML = `
+    ${renewalAlert}
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card__value">${sites.length}</div>
+        <div class="stat-card__label">Sites Ativos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">${domains.length}</div>
+        <div class="stat-card__label">Domínios</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">${renewalDays !== null ? renewalDays + 'd' : '—'}</div>
+        <div class="stat-card__label">Dias até Renovação</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value" style="font-size:1.1rem;color:${client.status==='active'?'var(--green)':'var(--red)'}">
+          ${client.status === 'active' ? '✅ Ativo' : '⛔ Suspenso'}
+        </div>
+        <div class="stat-card__label">Status da Conta</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="switchTab('sites')">Meu Site</div>
+      <div class="nav-tab" onclick="switchTab('domains')">Domínios</div>
+      <div class="nav-tab" onclick="switchTab('billing')">Financeiro</div>
+      <div class="nav-tab" onclick="switchTab('account')">Minha Conta</div>
+    </div>
+
+    <!-- Sites Tab -->
+    <div class="tab-panel active" id="tab-sites">
+      ${sites.length === 0 ? `
+        <div class="empty">
+          <div class="empty__icon">🌐</div>
+          <div class="empty__text">Nenhum site publicado ainda.<br>Entre em contato com o suporte para solicitar.</div>
+        </div>` : sites.map(site => `
+        <div class="site-card">
+          <div class="site-card__url">
+            <a href="${site.netlify_url}" target="_blank">🌐 ${site.netlify_url || 'Site em preparação'}</a>
+          </div>
+          ${site.custom_domain ? `<div class="site-card__domain">🔗 ${site.custom_domain}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            ${badge(site.status === 'active' ? 'active' : 'suspended', site.status === 'active' ? 'Online' : 'Suspenso')}
+            ${site.domain_status ? badge(site.domain_status, 'DNS: ' + site.domain_status) : ''}
+          </div>
+          <div class="site-card__actions">
+            ${site.netlify_url ? `<a href="${site.netlify_url}" target="_blank" class="btn btn--outline btn--sm">Visitar Site</a>` : ''}
+            <button class="btn btn--ghost btn--sm" onclick="requestChange(${site.id})">Solicitar Alteração</button>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Domains Tab -->
+    <div class="tab-panel" id="tab-domains">
+      ${domains.length === 0 ? `
+        <div class="empty">
+          <div class="empty__icon">🔗</div>
+          <div class="empty__text">Nenhum domínio registrado ainda.<br>Entre em contato para registrar seu domínio.</div>
+        </div>` : domains.map(domain => `
+        <div class="domain-card">
+          <div>
+            <div class="domain-card__name">🔗 ${domain.domain}</div>
+            <div class="domain-card__info">
+              Registrado: ${domain.registered_at ? new Date(domain.registered_at).toLocaleDateString('pt-BR') : 'N/A'} &nbsp;|&nbsp;
+              Expira: ${domain.expires_at ? new Date(domain.expires_at).toLocaleDateString('pt-BR') : 'N/A'} &nbsp;|&nbsp;
+              ${badge(domain.status, domain.status)}
+            </div>
+          </div>
+          <div class="domain-card__actions">
+            <span style="font-size:.75rem;color:var(--text-light)">
+              Auto-renew: <strong style="color:${domain.auto_renew ? 'var(--green)' : 'var(--red)'}">${domain.auto_renew ? 'Ativo' : 'Inativo'}</strong>
+            </span>
+          </div>
+        </div>`).join('')}
+      <div style="margin-top:16px;padding:14px;background:var(--green-lt);border-radius:var(--radius);font-size:.82rem;color:var(--text-mid)">
+        💡 Para registrar um novo domínio ou transferir um domínio existente, entre em contato pelo e-mail <strong>suporte@lppharma.com.br</strong>.
+      </div>
+    </div>
+
+    <!-- Billing Tab -->
+    <div class="tab-panel" id="tab-billing">
+      ${subscription ? `
+      <div class="plan-card">
+        <div class="plan-card__name">Plano ${client.plan === 'annual' ? 'Anual' : 'Mensal'}</div>
+        <div class="plan-card__price">R$ ${Number(client.plan_price).toFixed(2).replace('.', ',')}/${client.plan === 'annual' ? 'ano' : 'mês'}</div>
+        <div class="plan-card__info">
+          <div class="plan-card__item"><strong>Status</strong><span>${badge(subscription.status === 'active' ? 'active' : 'suspended', subscription.status)}</span></div>
+          <div class="plan-card__item"><strong>Próxima cobrança</strong><span>${subscription.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString('pt-BR') : 'N/A'}</span></div>
+          ${subscription.cancel_at_period_end ? '<div class="plan-card__item"><strong style="color:#f9e85e">⚠️ Cancelamento agendado</strong><span>ao final do período</span></div>' : ''}
+        </div>
+      </div>` : `
+      <div class="card">
+        <div class="card__title">Nenhuma assinatura ativa</div>
+        <div class="card__desc">Entre em contato com o suporte para ativar sua assinatura.</div>
+      </div>`}
+
+      ${invoices.length > 0 ? `
+      <div class="card">
+        <div class="card__title">Histórico de Faturas</div>
+        <table class="invoice-table">
+          <thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Status</th></tr></thead>
+          <tbody>
+            ${invoices.map(inv => `
+            <tr>
+              <td>${new Date(inv.created_at).toLocaleDateString('pt-BR')}</td>
+              <td>${inv.description || 'Mensalidade'}</td>
+              <td>R$ ${Number(inv.amount).toFixed(2).replace('.', ',')}</td>
+              <td>${badge(inv.status === 'paid' ? 'active' : 'suspended', inv.status === 'paid' ? 'Pago' : 'Pendente')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : ''}
+    </div>
+
+    <!-- Account Tab -->
+    <div class="tab-panel" id="tab-account">
+      <div class="card">
+        <div class="card__title">📋 Dados da Conta</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.88rem">
+          <div><strong style="display:block;font-size:.72rem;color:var(--text-light);text-transform:uppercase;margin-bottom:3px">Nome</strong>${client.name}</div>
+          <div><strong style="display:block;font-size:.72rem;color:var(--text-light);text-transform:uppercase;margin-bottom:3px">E-mail</strong>${client.email}</div>
+          ${client.phone ? `<div><strong style="display:block;font-size:.72rem;color:var(--text-light);text-transform:uppercase;margin-bottom:3px">Telefone</strong>${client.phone}</div>` : ''}
+          ${client.cnpj ? `<div><strong style="display:block;font-size:.72rem;color:var(--text-light);text-transform:uppercase;margin-bottom:3px">CNPJ</strong>${client.cnpj}</div>` : ''}
+          <div><strong style="display:block;font-size:.72rem;color:var(--text-light);text-transform:uppercase;margin-bottom:3px">Cliente desde</strong>${new Date(client.created_at).toLocaleDateString('pt-BR')}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">🔒 Alterar Senha</div>
+        <div class="card__desc">Use uma senha forte com pelo menos 8 caracteres.</div>
+        <div class="g2">
+          <div class="field"><label>Senha Atual</label><input class="input" type="password" id="pwd-current" placeholder="Senha atual"/></div>
+          <div class="field"><label>Nova Senha</label><input class="input" type="password" id="pwd-new" placeholder="Nova senha (mín. 8 caracteres)"/></div>
+        </div>
+        <button class="btn btn--primary" style="width:auto;padding:11px 24px" id="btn-change-pwd" onclick="changePassword()">Salvar Nova Senha</button>
+        <div id="pwd-msg" style="display:none;margin-top:10px;font-size:.82rem;font-weight:600"></div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">💬 Suporte</div>
+        <div class="card__desc">Precisa de ajuda? Nossa equipe está disponível para atender você.</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a href="mailto:suporte@lppharma.com.br" class="btn btn--outline btn--sm">✉️ suporte@lppharma.com.br</a>
+          <a href="https://wa.me/5511999999999" target="_blank" class="btn btn--sm" style="background:#25D366;color:#fff">💬 WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function badge(type, label) {
+  const map = { active:'badge--active', pending:'badge--pending', suspended:'badge--suspended', expired:'badge--expired', past_due:'badge--suspended', cancelled:'badge--expired' };
+  const cls = map[type] || 'badge--pending';
+  return `<span class="badge ${cls}"><span class="badge-dot"></span>${label}</span>`;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.nav-tab[onclick="switchTab('${name}')"]`)?.classList.add('active');
+  document.getElementById(`tab-${name}`)?.classList.add('active');
+}
+
+async function changePassword() {
+  const current = document.getElementById('pwd-current').value;
+  const newPwd = document.getElementById('pwd-new').value;
+  const msg = document.getElementById('pwd-msg');
+  const btn = document.getElementById('btn-change-pwd');
+
+  if (!current || !newPwd) { showPwdMsg('Preencha os dois campos.', 'error'); return; }
+  if (newPwd.length < 8) { showPwdMsg('Nova senha deve ter pelo menos 8 caracteres.', 'error'); return; }
+
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/auth/client/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ currentPassword: current, newPassword: newPwd })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error);
+    showPwdMsg('Senha alterada com sucesso!', 'success');
+    document.getElementById('pwd-current').value = '';
+    document.getElementById('pwd-new').value = '';
+  } catch(e) {
+    showPwdMsg(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showPwdMsg(msg, type) {
+  const el = document.getElementById('pwd-msg');
+  el.textContent = msg;
+  el.style.color = type === 'error' ? 'var(--red)' : 'var(--green)';
+  el.style.display = 'block';
+}
+
+function requestChange(siteId) {
+  const subject = encodeURIComponent('Solicitação de alteração no site');
+  const body = encodeURIComponent(`Olá, gostaria de solicitar alterações no meu site (ID: ${siteId}).\n\nDescreva as alterações aqui:`);
+  window.open(`mailto:suporte@lppharma.com.br?subject=${subject}&body=${body}`);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+if (token) {
+  // Try to restore session
+  fetch(`${API}/auth/client/me`, { headers: { Authorization: `Bearer ${token}` } })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(client => showApp(client))
+    .catch(() => { localStorage.removeItem('client_token'); token = null; });
+}
+</script>
+</body>
+</html>

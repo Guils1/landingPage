@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: farma-builder-api
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - CF_TOKEN=${CF_TOKEN}
+      - CF_ACCOUNT=${CF_ACCOUNT}
+      - NETLIFY_TOKEN=${NETLIFY_TOKEN}
+      - JWT_SECRET=${JWT_SECRET:-lppharma-jwt-secret-2025}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@lppharma.com.br}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-LPPharma@2025}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_PRICE_MONTHLY=${STRIPE_PRICE_MONTHLY:-}
+      - STRIPE_PRICE_ANNUAL=${STRIPE_PRICE_ANNUAL:-}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+    volumes:
+      - ./generated:/app/generated
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+    networks:
+      - farma-net
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: farma-builder-ui
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - farma-net
+    restart: unless-stopped
+
+networks:
+  farma-net:
+    driver: bridge

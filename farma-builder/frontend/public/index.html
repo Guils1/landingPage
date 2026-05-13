@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LPPharma — Gerador de Sites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green:#1a7a4a; --green-dark:#0f4f2f; --green-lt:#e6f5ec;
+      --accent:#e8f95e; --bg:#f4f7f5; --white:#ffffff; --border:#d8e8da;
+      --text:#111c14; --text-mid:#3d5042; --text-light:#7a8f7e;
+      --red:#d63a2f; --red-lt:#fde8e6;
+      --radius:14px; --radius-xl:24px;
+      --shadow:0 4px 24px rgba(0,0,0,.08);
+      --font:'DM Sans',sans-serif; --font-d:'DM Serif Display',serif;
+      --t:.22s ease;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+    a{color:inherit;text-decoration:none}
+
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+
+    /* SIDEBAR */
+    .sidebar{background:var(--green-dark);color:white;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+    .sidebar__brand{padding:28px 24px 22px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .sidebar__logo{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:1.3rem;color:var(--accent);margin-bottom:4px}
+    .sidebar__logo-icon{width:38px;height:38px;background:var(--accent);color:var(--green-dark);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:900;flex-shrink:0;letter-spacing:-.5px;font-family:var(--font)}
+    .sidebar__tagline{font-size:.7rem;color:rgba(255,255,255,.4);letter-spacing:.07em;text-transform:uppercase;margin-top:3px}
+    .sidebar__steps{padding:20px 16px;flex:1}
+    .step-nav{display:flex;flex-direction:column;gap:4px}
+    .step-nav__item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:all var(--t);font-size:.88rem;color:rgba(255,255,255,.5)}
+    .step-nav__item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+    .step-nav__item.active{background:rgba(232,249,94,.12);color:var(--accent)}
+    .step-nav__item.done{color:rgba(255,255,255,.7)}
+    .step-nav__num{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;transition:all var(--t)}
+    .step-nav__item.active .step-nav__num{border-color:var(--accent);background:rgba(232,249,94,.15);color:var(--accent)}
+    .step-nav__item.done .step-nav__num{background:var(--green);border-color:var(--green);color:white}
+    .sidebar__footer{padding:18px 24px;border-top:1px solid rgba(255,255,255,.08);font-size:.7rem;color:rgba(255,255,255,.25);line-height:1.6}
+    .sidebar__footer strong{color:rgba(255,255,255,.45);display:block;margin-bottom:2px}
+
+    /* MAIN */
+    .main{display:flex;flex-direction:column}
+    .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 1px 0 var(--border)}
+    .topbar__title{font-size:1rem;font-weight:700;color:var(--text)}
+    .topbar__subtitle{font-size:.78rem;color:var(--text-light);margin-top:1px}
+    .progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:200px}
+    .progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s ease}
+
+    .content{flex:1;padding:32px;max-width:820px}
+    .step-panel{display:none}
+    .step-panel.active{display:block}
+
+    /* CARDS */
+    .card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:28px;margin-bottom:20px;box-shadow:var(--shadow)}
+    .card__title{font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+    .card__desc{font-size:.83rem;color:var(--text-light);margin-bottom:20px;line-height:1.5}
+
+    /* FORM */
+    .field{margin-bottom:18px}
+    .field label{display:block;font-size:.82rem;font-weight:600;color:var(--text-mid);margin-bottom:6px}
+    .field label .req{color:var(--red);margin-left:3px}
+    .field label .opt{font-weight:400;color:var(--text-light);font-size:.75rem;margin-left:4px}
+    .input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius);padding:11px 14px;font-size:.9rem;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:all var(--t)}
+    .input:focus{border-color:var(--green);background:white;box-shadow:0 0 0 3px rgba(26,122,74,.1)}
+    .input::placeholder{color:var(--text-light)}
+    .input--err{border-color:var(--red)!important;background:var(--red-lt)!important}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    /* CNPJ */
+    .cnpj-row{display:flex;gap:10px;align-items:flex-end}
+    .cnpj-row .field{flex:1;margin-bottom:0}
+    .btn-consultar{background:var(--green);color:white;border:none;border-radius:var(--radius);padding:11px 20px;font-size:.88rem;font-weight:700;cursor:pointer;transition:all var(--t);white-space:nowrap;height:44px;display:flex;align-items:center;gap:7px}
+    .btn-consultar:hover{background:var(--green-dark)}
+    .btn-consultar:disabled{opacity:.6;cursor:not-allowed}
+    .cnpj-result{background:var(--green-lt);border:1.5px solid #b6d9c4;border-radius:var(--radius);padding:18px;margin-top:16px;display:none}
+    .cnpj-result.show{display:block}
+    .cnpj-result__title{font-size:.78rem;font-weight:700;color:var(--green);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+    .cnpj-result__grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+    .cnpj-result__item{font-size:.83rem;color:var(--text-mid)}
+    .cnpj-result__item strong{display:block;font-size:.72rem;color:var(--text-light);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
+
+    /* COLORS */
+    .color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+    .color-field label{font-size:.8rem;font-weight:600;color:var(--text-mid);display:block;margin-bottom:6px}
+    .color-picker-wrap{display:flex;gap:8px;align-items:center}
+    .color-picker-wrap input[type=color]{width:42px;height:38px;border:1.5px solid var(--border);border-radius:8px;padding:2px;cursor:pointer;background:white}
+    .color-picker-wrap input[type=text]{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.82rem;font-family:var(--font);outline:none;color:var(--text);background:var(--bg);transition:all var(--t)}
+    .color-picker-wrap input[type=text]:focus{border-color:var(--green);background:white}
+    .palette-presets{margin-bottom:20px}
+    .palette-presets label{font-size:.82rem;font-weight:600;color:var(--text-mid);display:block;margin-bottom:10px}
+    .presets-grid{display:flex;gap:10px;flex-wrap:wrap}
+    .preset-btn{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--border);background:white;cursor:pointer;font-size:.78rem;font-weight:600;transition:all var(--t)}
+    .preset-btn:hover{border-color:var(--green)}
+    .preset-btn.active{border-color:var(--green);background:var(--green-lt)}
+    .preset-swatch{display:flex;gap:3px}
+    .preset-swatch span{width:14px;height:14px;border-radius:3px}
+
+    /* LOGO */
+    .logo-upload{border:2px dashed var(--border);border-radius:var(--radius-xl);padding:32px;text-align:center;cursor:pointer;transition:all var(--t);position:relative;background:var(--bg)}
+    .logo-upload:hover{border-color:var(--green);background:var(--green-lt)}
+    .logo-upload input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .logo-upload__icon{font-size:2.5rem;margin-bottom:10px}
+    .logo-upload__text{font-size:.88rem;color:var(--text-mid);font-weight:600}
+    .logo-upload__hint{font-size:.75rem;color:var(--text-light);margin-top:4px}
+    .logo-preview{display:none;margin-top:16px;align-items:center;gap:14px;padding:12px;background:white;border-radius:var(--radius);border:1.5px solid var(--border)}
+    .logo-preview.show{display:flex}
+    .logo-preview img{max-height:60px;max-width:180px;object-fit:contain;border-radius:6px}
+    .logo-preview__remove{margin-left:auto;background:var(--red-lt);color:var(--red);border:none;border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:700;cursor:pointer}
+
+    /* STORES */
+    .stores-list{display:flex;flex-direction:column;gap:10px}
+    .store-row{display:grid;grid-template-columns:1fr 1fr 1fr 36px;gap:8px;align-items:end;background:var(--bg);border-radius:var(--radius);padding:12px;border:1.5px solid var(--border)}
+    .store-row .input{font-size:.82rem;padding:8px 10px}
+    .store-row .field{margin-bottom:0}
+    .store-row .field label{font-size:.72rem}
+    .btn-rm{width:36px;height:36px;background:var(--red-lt);color:var(--red);border:none;border-radius:9px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+    .btn-add-store{background:var(--green-lt);color:var(--green);border:1.5px dashed #b6d9c4;border-radius:var(--radius);padding:11px;font-size:.85rem;font-weight:700;cursor:pointer;width:100%;transition:all var(--t)}
+    .btn-add-store:hover{background:var(--green);color:white}
+
+    /* STATUS */
+    .status-msg{padding:14px 18px;border-radius:var(--radius);font-size:.85rem;font-weight:600;margin-bottom:16px;display:none}
+    .status-msg.show{display:flex;align-items:center;gap:10px}
+    .status-msg.success{background:var(--green-lt);color:var(--green);border:1.5px solid #b6d9c4}
+    .status-msg.error{background:var(--red-lt);color:var(--red);border:1.5px solid #f5c0bb}
+    .status-msg.loading{background:#fff9e6;color:#8a6000;border:1.5px solid #f5e0a0}
+
+    /* RESULT */
+    .result-panel{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:32px;margin-bottom:20px;text-align:center;display:none}
+    .result-panel.show{display:block}
+    .result-panel h3{font-family:var(--font-d);font-size:1.8rem;color:var(--green);margin-bottom:8px}
+    .result-panel p{color:var(--text-light);font-size:.9rem;margin-bottom:24px}
+    .result-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+    /* DEPLOY */
+    .deploy-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:28px;margin-bottom:20px;display:none}
+    .deploy-card.show{display:block}
+
+    /* DNS BOX */
+    .dns-box{background:#f0f6ff;border:1.5px solid #bdd3f5;border-radius:var(--radius);padding:20px;margin-top:20px;display:none}
+    .dns-box.show{display:block}
+    .dns-box__title{font-size:.82rem;font-weight:700;color:#1f5cbf;margin-bottom:12px}
+    .dns-table{width:100%;border-collapse:collapse;font-size:.8rem}
+    .dns-table th{text-align:left;padding:7px 10px;background:rgba(31,92,191,.08);color:#1f5cbf;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+    .dns-table td{padding:8px 10px;border-top:1px solid #d0e3f7;color:#2d4a7a;font-family:monospace;font-size:.82rem}
+    .dns-copy{background:#1f5cbf;color:white;border:none;border-radius:6px;padding:3px 9px;font-size:.7rem;font-weight:700;cursor:pointer;margin-left:6px}
+    .dns-note{font-size:.75rem;color:#5577aa;margin-top:10px;line-height:1.5}
+
+    /* DEPLOY RESULT */
+    .deploy-result{background:linear-gradient(135deg,#0f4f2f,#1a7a4a);border-radius:var(--radius-xl);padding:36px;color:white;text-align:center;display:none;margin-bottom:20px}
+    .deploy-result.show{display:block}
+    .deploy-result h3{font-family:var(--font-d);font-size:2rem;color:var(--accent);margin-bottom:8px}
+    .deploy-result p{color:rgba(255,255,255,.75);margin-bottom:16px}
+    .deploy-result .url-box{background:rgba(255,255,255,.1);border-radius:10px;padding:14px 20px;font-size:.9rem;color:var(--accent);word-break:break-all;margin-bottom:20px}
+    .deploy-result__links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .dns-reminder{display:none;background:rgba(255,255,255,.1);border-radius:10px;padding:14px 18px;font-size:.82rem;color:rgba(255,255,255,.85);margin-bottom:16px;text-align:left;line-height:1.7}
+    .dns-reminder strong{color:var(--accent)}
+    .dns-reminder code{background:rgba(255,255,255,.15);padding:1px 5px;border-radius:4px;font-size:.8rem}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:99px;font-weight:700;font-size:.88rem;cursor:pointer;border:none;transition:all var(--t);text-decoration:none}
+    .btn--primary{background:var(--green);color:white}
+    .btn--primary:hover{background:var(--green-dark)}
+    .btn--primary:disabled{opacity:.5;cursor:not-allowed}
+    .btn--outline{border:2px solid var(--green);color:var(--green);background:transparent}
+    .btn--outline:hover{background:var(--green);color:white}
+    .btn--ghost{color:var(--text-light);background:transparent}
+    .btn--ghost:hover{color:var(--text);background:var(--bg)}
+    .btn--lg{padding:15px 32px;font-size:1rem}
+
+    .step-nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+    .step-indicator{font-size:.8rem;color:var(--text-light)}
+
+    .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+    .spinner--dk{border-color:rgba(26,122,74,.3);border-top-color:var(--green)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+    .badge--gray{background:var(--border);color:var(--text-mid)}
+    .tooltip{font-size:.72rem;color:var(--text-light);margin-top:4px;line-height:1.5}
+
+    @media(max-width:768px){
+      .app{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .content{padding:20px}
+      .g2,.color-grid{grid-template-columns:1fr}
+      .store-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <div class="sidebar__logo-icon">LP</div>
+        LPPharma
+      </div>
+      <div class="sidebar__tagline">Gerador de Sites para Farmácias</div>
+    </div>
+    <nav class="sidebar__steps">
+      <div class="step-nav">
+        <div class="step-nav__item active" data-step="1"><div class="step-nav__num">1</div><span>Dados da Farmácia</span></div>
+        <div class="step-nav__item" data-step="2"><div class="step-nav__num">2</div><span>Identidade Visual</span></div>
+        <div class="step-nav__item" data-step="3"><div class="step-nav__num">3</div><span>Informações Extras</span></div>
+        <div class="step-nav__item" data-step="4"><div class="step-nav__num">4</div><span>Publicação</span></div>
+      </div>
+    </nav>
+    <div class="sidebar__footer">
+      <strong>LPPharma</strong>
+      Soluções digitais para o setor farmacêutico. Todos os direitos reservados.
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar__title" id="topbar-title">Dados da Farmácia</div>
+        <div class="topbar__subtitle" id="topbar-subtitle">Passo 1 de 4 — Informe o CNPJ para começar</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:25%"></div></div>
+        <span style="font-size:.78rem;color:var(--text-light)" id="progress-label">25%</span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- STEP 1 -->
+      <div class="step-panel active" id="step-1">
+        <div class="card">
+          <div class="card__title">🏢 CNPJ da Farmácia</div>
+          <div class="card__desc">Informe o CNPJ para buscar automaticamente os dados cadastrais na Receita Federal — nome, endereço, telefone e muito mais.</div>
+          <div class="cnpj-row">
+            <div class="field">
+              <label>CNPJ <span class="req">*</span></label>
+              <input class="input" type="text" id="cnpj-input" placeholder="00.000.000/0000-00" maxlength="18"/>
+            </div>
+            <button class="btn-consultar" id="btn-consultar"><span id="ci">🔍</span> Consultar</button>
+          </div>
+          <div class="cnpj-result" id="cnpj-result">
+            <div class="cnpj-result__title">Dados encontrados na Receita Federal</div>
+            <div class="cnpj-result__grid">
+              <div class="cnpj-result__item"><strong>Razão Social</strong><span id="r-razao">—</span></div>
+              <div class="cnpj-result__item"><strong>Nome Fantasia</strong><span id="r-fantasia">—</span></div>
+              <div class="cnpj-result__item"><strong>CNPJ</strong><span id="r-cnpj">—</span></div>
+              <div class="cnpj-result__item"><strong>Telefone</strong><span id="r-telefone">—</span></div>
+              <div class="cnpj-result__item" style="grid-column:1/-1"><strong>Endereço</strong><span id="r-end">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Dados do Site</div>
+          <div class="card__desc">Revise ou edite as informações que aparecerão no site. Já preenchidas com os dados do CNPJ.</div>
+          <div class="g2">
+            <div class="field"><label>Nome Fantasia <span class="req">*</span></label><input class="input" type="text" id="nome-fantasia" placeholder="Ex: Farmácia Nacional"/></div>
+            <div class="field"><label>Slogan <span class="opt">(opcional)</span></label><input class="input" type="text" id="slogan" placeholder="Ex: Cuidando de você há 40 anos!"/></div>
+          </div>
+          <div class="g2">
+            <div class="field"><label>Telefone</label><input class="input" type="text" id="telefone" placeholder="(34) 3832-2217"/></div>
+            <div class="field"><label>WhatsApp <span class="opt">(opcional)</span></label><input class="input" type="text" id="whatsapp" placeholder="(34) 9 8882-5928"/></div>
+          </div>
+          <div class="g2">
+            <div class="field"><label>E-mail / SAC</label><input class="input" type="email" id="email" placeholder="sac@suafarmacia.com.br"/></div>
+            <div class="field"><label>Horário de Atendimento</label><input class="input" type="text" id="horario" placeholder="Seg. à Sex.: 07h às 22h"/></div>
+          </div>
+        </div>
+
+        <div class="step-nav-btns">
+          <span class="step-indicator">Passo 1 de 4</span>
+          <button class="btn btn--primary" onclick="goToStep(2)">Próximo</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" id="step-2">
+        <div class="card">
+          <div class="card__title">🎨 Paleta de Cores</div>
+          <div class="card__desc">Escolha as cores que representam a farmácia. Use os presets ou personalize individualmente.</div>
+          <div class="palette-presets">
+            <label>Presets rápidos</label>
+            <div class="presets-grid">
+              <button class="preset-btn active" onclick="applyPreset('verde',this)"><div class="preset-swatch"><span style="background:#1a7a4a"></span><span style="background:#e8f95e"></span><span style="background:#d63a2f"></span></div>Verde Farmácia</button>
+              <button class="preset-btn" onclick="applyPreset('azul',this)"><div class="preset-swatch"><span style="background:#1a4f8a"></span><span style="background:#5ec4f9"></span><span style="background:#d63a2f"></span></div>Azul Saúde</button>
+              <button class="preset-btn" onclick="applyPreset('roxo',this)"><div class="preset-swatch"><span style="background:#5c1a8a"></span><span style="background:#e8c5f9"></span><span style="background:#e63a8a"></span></div>Roxo Moderno</button>
+              <button class="preset-btn" onclick="applyPreset('coral',this)"><div class="preset-swatch"><span style="background:#c04a1a"></span><span style="background:#f9e85e"></span><span style="background:#1a7a4a"></span></div>Coral Natural</button>
+              <button class="preset-btn" onclick="applyPreset('escuro',this)"><div class="preset-swatch"><span style="background:#1a1a2e"></span><span style="background:#e8f95e"></span><span style="background:#d63a2f"></span></div>Dark Premium</button>
+            </div>
+          </div>
+          <div class="color-grid">
+            <div class="color-field"><label>Cor Principal</label><div class="color-picker-wrap"><input type="color" id="color-primary" value="#1a7a4a" oninput="syncColorText('primary')"/><input type="text" id="color-primary-text" value="#1a7a4a" oninput="syncColorPicker('primary')" maxlength="7"/></div></div>
+            <div class="color-field"><label>Cor Escura / Navbar</label><div class="color-picker-wrap"><input type="color" id="color-dark" value="#0f4f2f" oninput="syncColorText('dark')"/><input type="text" id="color-dark-text" value="#0f4f2f" oninput="syncColorPicker('dark')" maxlength="7"/></div></div>
+            <div class="color-field"><label>Destaque / Accent</label><div class="color-picker-wrap"><input type="color" id="color-accent" value="#e8f95e" oninput="syncColorText('accent')"/><input type="text" id="color-accent-text" value="#e8f95e" oninput="syncColorPicker('accent')" maxlength="7"/></div></div>
+            <div class="color-field"><label>Fundo / Creme</label><div class="color-picker-wrap"><input type="color" id="color-warm" value="#f7f3ee" oninput="syncColorText('warm')"/><input type="text" id="color-warm-text" value="#f7f3ee" oninput="syncColorPicker('warm')" maxlength="7"/></div></div>
+            <div class="color-field"><label>Urgência / Desconto</label><div class="color-picker-wrap"><input type="color" id="color-danger" value="#d63a2f" oninput="syncColorText('danger')"/><input type="text" id="color-danger-text" value="#d63a2f" oninput="syncColorPicker('danger')" maxlength="7"/></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">🖼️ Logo da Farmácia</div>
+          <div class="card__desc">Faça upload do logotipo. Formatos: PNG, JPG, SVG, WEBP (máx. 5MB). Fundo transparente recomendado. Se não enviado, o nome será usado como logo texto.</div>
+          <div class="logo-upload">
+            <input type="file" id="logo-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="handleLogoUpload(event)"/>
+            <div class="logo-upload__icon">🖼️</div>
+            <div class="logo-upload__text">Clique ou arraste a logo aqui</div>
+            <div class="logo-upload__hint">PNG, JPG, SVG ou WEBP — máx. 5MB</div>
+          </div>
+          <div class="logo-preview" id="logo-preview">
+            <img id="logo-preview-img" src="" alt="Logo"/>
+            <div>
+              <div style="font-size:.85rem;font-weight:700">Logo carregada</div>
+              <div id="logo-filename" style="font-size:.75rem;color:var(--text-light)"></div>
+            </div>
+            <button class="logo-preview__remove" onclick="removeLogo()">Remover</button>
+          </div>
+        </div>
+
+        <div class="step-nav-btns">
+          <button class="btn btn--ghost" onclick="goToStep(1)">Voltar</button>
+          <button class="btn btn--primary" onclick="goToStep(3)">Próximo</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" id="step-3">
+        <div class="card">
+          <div class="card__title">🏪 Nossas Lojas <span class="badge badge--gray">Opcional</span></div>
+          <div class="card__desc">Adicione unidades da farmácia. Se não preencher, a seção "Nossas Lojas" não aparecerá no site.</div>
+          <div class="stores-list" id="stores-list"></div>
+          <button class="btn-add-store" onclick="addStore()" style="margin-top:12px">+ Adicionar Loja</button>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Dados Regulatórios <span class="badge badge--gray">Opcional</span></div>
+          <div class="card__desc">Compõem o rodapé legal do site, essencial para farmácias regulamentadas.</div>
+          <div class="g2">
+            <div class="field"><label>Farmacêutico Responsável</label><input class="input" type="text" id="farmaceutico" placeholder="Ex: João da Silva"/></div>
+            <div class="field"><label>CRF</label><input class="input" type="text" id="crf" placeholder="Ex: 13.615"/></div>
+          </div>
+          <div class="g2">
+            <div class="field"><label>Alvará Sanitário</label><input class="input" type="text" id="alvara" placeholder="Ex: 067/24"/></div>
+            <div class="field"><label>AFE</label><input class="input" type="text" id="afe" placeholder="Ex: 7.17073.2"/></div>
+          </div>
+        </div>
+
+        <div class="step-nav-btns">
+          <button class="btn btn--ghost" onclick="goToStep(2)">Voltar</button>
+          <button class="btn btn--primary" onclick="generateAndGoTo4()">Gerar e Publicar Site</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-panel" id="step-4">
+        <div class="status-msg" id="gen-status"></div>
+
+        <div class="result-panel" id="gen-result">
+          <div style="font-size:3rem;margin-bottom:12px">✅</div>
+          <h3>Site Gerado!</h3>
+          <p>Tudo pronto. Visualize o site e preencha os dados de publicação abaixo.</p>
+          <div class="result-links" id="gen-links"></div>
+        </div>
+
+        <div class="deploy-card" id="deploy-form-card">
+          <div class="card__title" style="margin-bottom:4px">Publicação do Site</div>
+          <div class="card__desc">Informe o nome e o domínio para colocar o site no ar.</div>
+          <div class="g2">
+            <div class="field">
+              <label>Nome do Site <span class="req">*</span></label>
+              <input class="input" type="text" id="netlify-sitename" placeholder="Ex: farmacia-nacional" oninput="refreshDns()"/>
+              <div class="tooltip">Apenas letras minúsculas, números e hífens.</div>
+            </div>
+            <div class="field">
+              <label>Domínio do Cliente <span class="opt">(opcional)</span></label>
+              <input class="input" type="text" id="custom-domain" placeholder="Ex: farmacianacional.com.br" oninput="onDomainInput(this.value)"/>
+              <div class="tooltip">Se informado, exibimos os registros DNS necessários logo abaixo.</div>
+            </div>
+          </div>
+
+          <div class="dns-box" id="dns-box">
+            <div class="dns-box__title">Registros DNS necessários para o domínio <strong id="dns-domain-label"></strong></div>
+            <table class="dns-table">
+              <thead><tr><th>Tipo</th><th>Host / Nome</th><th>Destino / Valor</th><th>TTL</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>CNAME</td><td>www</td>
+                  <td><span id="dns-cname-val">—</span> <button class="dns-copy" onclick="copyDns('dns-cname-val',this)">Copiar</button></td>
+                  <td>3600</td>
+                </tr>
+                <tr>
+                  <td>A</td><td>@ (raiz)</td>
+                  <td>75.2.60.5 <button class="dns-copy" onclick="copyText('75.2.60.5',this)">Copiar</button></td>
+                  <td>3600</td>
+                </tr>
+                <tr>
+                  <td>A</td><td>@ (raiz)</td>
+                  <td>99.83.190.102 <button class="dns-copy" onclick="copyText('99.83.190.102',this)">Copiar</button></td>
+                  <td>3600</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="dns-note">Configure esses registros no painel do seu provedor de domínio (Registro.br, GoDaddy, Cloudflare, etc.). A propagação pode levar até 48h. Após configurar, o site estará acessível pelo domínio informado com HTTPS automático.</div>
+          </div>
+
+          <div style="margin-top:20px">
+            <button class="btn btn--primary btn--lg" id="btn-deploy" onclick="deployToNetlify()">Publicar Site</button>
+          </div>
+        </div>
+
+        <div class="deploy-result" id="deploy-result">
+          <div style="font-size:3rem;margin-bottom:12px">🎊</div>
+          <h3>Site no Ar!</h3>
+          <p id="deploy-result-msg">Seu site foi publicado com sucesso.</p>
+          <div class="url-box" id="deploy-url">—</div>
+          <div class="dns-reminder" id="dns-reminder"></div>
+          <div class="deploy-result__links" id="deploy-links"></div>
+        </div>
+
+        <div class="step-nav-btns">
+          <button class="btn btn--ghost" onclick="goToStep(3)">Voltar</button>
+          <button class="btn btn--outline" onclick="resetAll()">Começar Novo</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  cnpjData: null, logoUrl: null, siteId: null,
+  colors: { primary:'#1a7a4a', dark:'#0f4f2f', accent:'#e8f95e', warm:'#f7f3ee', danger:'#d63a2f' }
+};
+const STEPS = [
+  { title:'Dados da Farmácia',  subtitle:'Passo 1 de 4 — Informe o CNPJ para começar' },
+  { title:'Identidade Visual',  subtitle:'Passo 2 de 4 — Logo e paleta de cores' },
+  { title:'Informações Extras', subtitle:'Passo 3 de 4 — Lojas e dados regulatórios' },
+  { title:'Publicação',         subtitle:'Passo 4 de 4 — Publicar o site' }
+];
+const PRESETS = {
+  verde:  { primary:'#1a7a4a', dark:'#0f4f2f', accent:'#e8f95e', warm:'#f7f3ee', danger:'#d63a2f' },
+  azul:   { primary:'#1a4f8a', dark:'#0d2f5c', accent:'#5ec4f9', warm:'#f0f5ff', danger:'#d63a2f' },
+  roxo:   { primary:'#5c1a8a', dark:'#3b0f5c', accent:'#e8c5f9', warm:'#f8f0ff', danger:'#e63a8a' },
+  coral:  { primary:'#c04a1a', dark:'#7a2d0a', accent:'#f9e85e', warm:'#fff8f0', danger:'#1a7a4a' },
+  escuro: { primary:'#2a2a4a', dark:'#1a1a2e', accent:'#e8f95e', warm:'#f4f4f8', danger:'#d63a2f' }
+};
+
+function goToStep(n) {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`step-${n}`).classList.add('active');
+  document.querySelectorAll('.step-nav__item').forEach(item => {
+    const s = parseInt(item.dataset.step);
+    item.classList.remove('active','done');
+    if (s===n) item.classList.add('active');
+    else if (s<n) item.classList.add('done');
+  });
+  const pct = Math.round((n/4)*100);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = pct+'%';
+  document.getElementById('topbar-title').textContent = STEPS[n-1].title;
+  document.getElementById('topbar-subtitle').textContent = STEPS[n-1].subtitle;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// CNPJ
+const cnpjEl = document.getElementById('cnpj-input');
+cnpjEl.addEventListener('input', function() {
+  let v = this.value.replace(/\D/g,'');
+  if (v.length>14) v=v.slice(0,14);
+  v=v.replace(/^(\d{2})(\d)/,'$1.$2');
+  v=v.replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3');
+  v=v.replace(/\.(\d{3})(\d)/,'.$1/$2');
+  v=v.replace(/(\d{4})(\d)/,'$1-$2');
+  this.value=v;
+});
+cnpjEl.addEventListener('keydown', e => { if(e.key==='Enter') consultarCNPJ(); });
+document.getElementById('btn-consultar').addEventListener('click', consultarCNPJ);
+
+async function consultarCNPJ() {
+  const raw = cnpjEl.value.replace(/\D/g,'');
+  if (raw.length!==14) { cnpjEl.classList.add('input--err'); return; }
+  cnpjEl.classList.remove('input--err');
+  const btn = document.getElementById('btn-consultar');
+  const ci = document.getElementById('ci');
+  btn.disabled=true; ci.innerHTML='<span class="spinner spinner--dk"></span>';
+  try {
+    const res = await fetch(`/api/cnpj/${raw}`);
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error||'Erro ao consultar');
+    state.cnpjData = d;
+    document.getElementById('r-razao').textContent   = d.razao_social||'—';
+    document.getElementById('r-fantasia').textContent= d.nome_fantasia||d.razao_social||'—';
+    document.getElementById('r-cnpj').textContent    = d.cnpj?d.cnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):'—';
+    document.getElementById('r-telefone').textContent= d.telefone||'—';
+    document.getElementById('r-end').textContent     = d.endereco_completo||'—';
+    document.getElementById('cnpj-result').classList.add('show');
+    if (!g('nome-fantasia').value) g('nome-fantasia').value = d.nome_fantasia||d.razao_social||'';
+    if (!g('telefone').value)      g('telefone').value = d.telefone||'';
+    if (!g('email').value)         g('email').value = d.email||'';
+    const sn = g('netlify-sitename');
+    if (!sn.value && (d.nome_fantasia||d.razao_social)) sn.value = slugify(d.nome_fantasia||d.razao_social);
+  } catch(err) { alert(err.message); cnpjEl.classList.add('input--err'); }
+  finally { btn.disabled=false; ci.textContent='🔍'; }
+}
+
+function slugify(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32);
+}
+
+// DNS
+function onDomainInput(domain) {
+  const clean = domain.trim().replace(/^https?:\/\//,'').replace(/\//,'');
+  const box = document.getElementById('dns-box');
+  if (clean.length>3) { refreshDns(clean); box.classList.add('show'); }
+  else box.classList.remove('show');
+}
+function refreshDns(domain) {
+  const clean = (domain||g('custom-domain').value).trim().replace(/^https?:\/\//,'').replace(/\//,'');
+  if (!clean) return;
+  const siteName = g('netlify-sitename').value||'seu-site';
+  document.getElementById('dns-domain-label').textContent = clean;
+  document.getElementById('dns-cname-val').textContent = slugify(siteName)+'.netlify.app';
+}
+g('netlify-sitename').addEventListener('input', () => {
+  const d = g('custom-domain').value;
+  if (d.trim().length>3) refreshDns(d);
+});
+function copyDns(id, btn) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => { btn.textContent='Copiado!'; setTimeout(()=>btn.textContent='Copiar',1500); });
+}
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => { btn.textContent='Copiado!'; setTimeout(()=>btn.textContent='Copiar',1500); });
+}
+
+// COLORS
+function syncColorText(k) { const v=document.getElementById(`color-${k}`).value; document.getElementById(`color-${k}-text`).value=v; state.colors[k]=v; }
+function syncColorPicker(k) { const v=document.getElementById(`color-${k}-text`).value; if(/^#[0-9a-fA-F]{6}$/.test(v)){document.getElementById(`color-${k}`).value=v;state.colors[k]=v;} }
+function applyPreset(name,el) {
+  const p=PRESETS[name]; if(!p) return;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  Object.entries(p).forEach(([k,v])=>{ document.getElementById(`color-${k}`).value=v; document.getElementById(`color-${k}-text`).value=v; state.colors[k]=v; });
+}
+
+// LOGO
+async function handleLogoUpload(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const fd=new FormData(); fd.append('logo',file);
+  try {
+    const res=await fetch('/api/upload-logo',{method:'POST',body:fd});
+    const d=await res.json(); if(!res.ok) throw new Error(d.error);
+    state.logoUrl=d.url;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      document.getElementById('logo-preview-img').src=ev.target.result;
+      document.getElementById('logo-filename').textContent=file.name;
+      document.getElementById('logo-preview').classList.add('show');
+    };
+    reader.readAsDataURL(file);
+  } catch(err){ alert('Erro ao enviar logo: '+err.message); }
+}
+function removeLogo() {
+  state.logoUrl=null;
+  g('logo-file').value='';
+  document.getElementById('logo-preview').classList.remove('show');
+}
+
+// STORES
+function addStore(data={}) {
+  const list=document.getElementById('stores-list');
+  const row=document.createElement('div'); row.className='store-row';
+  row.innerHTML=`
+    <div class="field"><label>Nome da Loja</label><input class="input store-nome" type="text" placeholder="Ex: Unidade Centro" value="${data.nome||''}"/></div>
+    <div class="field"><label>Endereço</label><input class="input store-end" type="text" placeholder="Rua, nº, Bairro" value="${data.endereco||''}"/></div>
+    <div class="field"><label>Horário</label><input class="input store-hor" type="text" placeholder="Seg–Sex: 7h–22h" value="${data.horario||''}"/></div>
+    <button class="btn-rm" onclick="this.closest('.store-row').remove()">✕</button>`;
+  list.appendChild(row);
+}
+function getStores() {
+  return Array.from(document.querySelectorAll('.store-row')).map(r=>({
+    nome:r.querySelector('.store-nome')?.value||'',
+    endereco:r.querySelector('.store-end')?.value||'',
+    horario:r.querySelector('.store-hor')?.value||''
+  })).filter(s=>s.nome||s.endereco);
+}
+
+// GENERATE
+async function generateAndGoTo4() { goToStep(4); await generateSite(); }
+async function generateSite() {
+  const status=document.getElementById('gen-status');
+  const result=document.getElementById('gen-result');
+  const dc=document.getElementById('deploy-form-card');
+  showStatus(status,'loading','Gerando o site, aguarde...');
+  result.classList.remove('show'); dc.classList.remove('show');
+  const config = {
+    nomeFantasia:val('nome-fantasia'), slogan:val('slogan'), telefone:val('telefone'),
+    whatsapp:val('whatsapp'), email:val('email'), horario:val('horario'),
+    farmaceutico:val('farmaceutico'), crf:val('crf'), alvara:val('alvara'), afe:val('afe'),
+    lojas:getStores(), logoUrl:state.logoUrl, colors:state.colors
+  };
+  try {
+    const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cnpjData:state.cnpjData||{},config})});
+    const d=await res.json(); if(!res.ok) throw new Error(d.error);
+    state.siteId=d.siteId;
+    showStatus(status,'success','Site gerado com sucesso!');
+    result.classList.add('show');
+    document.getElementById('gen-links').innerHTML=`<a href="${d.previewUrl}" target="_blank" class="btn btn--outline">Visualizar Site</a>`;
+    dc.classList.add('show');
+    const sn=g('netlify-sitename');
+    if (!sn.value&&config.nomeFantasia) sn.value=slugify(config.nomeFantasia);
+  } catch(err){ showStatus(status,'error','Erro: '+err.message); }
+}
+
+// DEPLOY
+async function deployToNetlify() {
+  if (!state.siteId) { alert('Gere o site primeiro.'); return; }
+  const siteName=val('netlify-sitename');
+  if (!siteName) { alert('Informe o nome do site.'); return; }
+  const btn=document.getElementById('btn-deploy');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Publicando...';
+  const status=document.getElementById('gen-status');
+  showStatus(status,'loading','Publicando o site...');
+  const customDomain=val('custom-domain');
+  try {
+    const res=await fetch('/api/deploy',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({siteId:state.siteId,siteName,customDomain:customDomain||undefined})});
+    const d=await res.json(); if(!res.ok) throw new Error(d.detail||d.error);
+    showStatus(status,'success','Site publicado com sucesso!');
+    const liveUrl=d.netlify_url;
+    document.getElementById('deploy-url').textContent=liveUrl;
+    document.getElementById('deploy-result').classList.add('show');
+    document.getElementById('deploy-form-card').classList.remove('show');
+    document.getElementById('gen-result').classList.remove('show');
+    document.getElementById('deploy-links').innerHTML=`<a href="${liveUrl}" target="_blank" class="btn" style="background:var(--accent);color:#0f4f2f">Visitar Site</a>`;
+    if (customDomain) {
+      const clean=customDomain.trim().replace(/^https?:\/\//,'');
+      const rem=document.getElementById('dns-reminder'); rem.style.display='block';
+      rem.innerHTML=`<strong>Configure o DNS do domínio ${clean}</strong><br>Adicione um registro CNAME <code>www</code> apontando para <code>${slugify(siteName)}.netlify.app</code> e dois registros A na raiz (<code>@</code>) para os IPs <code>75.2.60.5</code> e <code>99.83.190.102</code>. Após a propagação (até 48h), o site estará acessível em <strong>${clean}</strong> com HTTPS automático.`;
+      document.getElementById('deploy-result-msg').textContent=`Site publicado. Configure o DNS do domínio ${clean} conforme indicado abaixo.`;
+    }
+  } catch(err){ showStatus(status,'error','Erro ao publicar: '+err.message); }
+  finally { btn.disabled=false; btn.innerHTML='Publicar Site'; }
+}
+
+// HELPERS
+function g(id) { return document.getElementById(id); }
+function val(id) { return (g(id)?.value||'').trim(); }
+function showStatus(el,type,msg) { el.className=`status-msg show ${type}`; el.textContent=msg; }
+function resetAll() { if(confirm('Tem certeza? Todos os dados serão apagados.')) location.reload(); }
+</script>
+</body>
+</html>
